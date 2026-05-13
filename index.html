@@ -1,0 +1,1546 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>EcoPoints - แอพสะสมแต้มรีไซเคิล</title>
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&family=Sarabun:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --sky: #0EA5E9;
+    --sky-light: #38BDF8;
+    --sky-dark: #0284C7;
+    --sky-pale: #E0F7FF;
+    --sky-mid: #BAE6FD;
+    --teal: #14B8A6;
+    --teal-light: #5EEAD4;
+    --emerald: #10B981;
+    --white: #FFFFFF;
+    --gray-50: #F0FAFF;
+    --gray-100: #E0F2FE;
+    --gray-200: #BAE6FD;
+    --gray-500: #64748B;
+    --gray-700: #334155;
+    --shadow: 0 8px 32px rgba(14,165,233,0.18);
+    --shadow-sm: 0 2px 12px rgba(14,165,233,0.12);
+    --radius: 20px;
+    --radius-sm: 12px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: 'Kanit', sans-serif;
+    background: linear-gradient(160deg, #E0F7FF 0%, #F0FAFF 60%, #DCFCE7 100%);
+    min-height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+  }
+
+  .phone {
+    width: 390px;
+    height: 844px;
+    background: var(--gray-50);
+    border-radius: 40px;
+    box-shadow: 0 30px 80px rgba(14,165,233,0.25), 0 0 0 1px rgba(14,165,233,0.1);
+    overflow: hidden;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* Status bar */
+  .status-bar {
+    height: 44px;
+    background: linear-gradient(135deg, var(--sky-dark), var(--sky));
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 24px;
+    color: white;
+    font-size: 13px;
+    font-weight: 500;
+    flex-shrink: 0;
+  }
+
+  /* Pages */
+  .pages {
+    flex: 1;
+    overflow: hidden;
+    position: relative;
+  }
+
+  .page {
+    position: absolute;
+    inset: 0;
+    overflow-y: auto;
+    display: none;
+    flex-direction: column;
+    scrollbar-width: none;
+  }
+  .page::-webkit-scrollbar { display: none; }
+  .page.active { display: flex; }
+
+  /* ========== HEADER ========== */
+  .page-header {
+    background: linear-gradient(135deg, var(--sky-dark) 0%, var(--sky) 60%, var(--teal) 100%);
+    padding: 20px 20px 32px;
+    color: white;
+    position: relative;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+  .page-header::before {
+    content: '';
+    position: absolute;
+    top: -40px; right: -40px;
+    width: 160px; height: 160px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 50%;
+  }
+  .page-header::after {
+    content: '';
+    position: absolute;
+    bottom: -20px; left: 30px;
+    width: 100px; height: 100px;
+    background: rgba(255,255,255,0.06);
+    border-radius: 50%;
+  }
+
+  /* ========== HOME PAGE ========== */
+  .home-header {
+    background: linear-gradient(135deg, var(--sky-dark) 0%, var(--sky) 60%, var(--teal) 100%);
+    padding: 20px 20px 50px;
+    color: white;
+    position: relative;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+  .home-header::before {
+    content: '♻';
+    position: absolute;
+    right: -10px; top: -10px;
+    font-size: 100px;
+    opacity: 0.08;
+  }
+
+  .greeting { font-size: 14px; opacity: 0.85; font-weight: 300; }
+  .user-name { font-size: 24px; font-weight: 700; margin-top: 2px; }
+  .member-id { font-size: 12px; opacity: 0.75; margin-top: 4px; font-family: 'Sarabun', sans-serif; }
+
+  .points-card {
+    background: white;
+    border-radius: 20px;
+    margin: -28px 16px 0;
+    padding: 18px 20px;
+    box-shadow: var(--shadow);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    position: relative;
+    z-index: 2;
+    flex-shrink: 0;
+  }
+  .points-icon {
+    width: 52px; height: 52px;
+    background: linear-gradient(135deg, var(--sky), var(--teal));
+    border-radius: 16px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 24px;
+  }
+  .points-info { flex: 1; }
+  .points-label { font-size: 12px; color: var(--gray-500); }
+  .points-value { font-size: 32px; font-weight: 700; color: var(--sky-dark); line-height: 1; }
+  .points-unit { font-size: 14px; color: var(--gray-500); }
+  .points-badge {
+    background: linear-gradient(135deg, #FFD700, #FFA500);
+    color: white;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 4px 10px;
+    border-radius: 20px;
+  }
+
+  .section-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--gray-700);
+    padding: 16px 16px 10px;
+  }
+
+  /* Daily Games */
+  .daily-info {
+    margin: 0 16px;
+    background: linear-gradient(135deg, #E0F7FF, #DCFCE7);
+    border-radius: var(--radius-sm);
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border: 1px solid rgba(14,165,233,0.15);
+  }
+  .daily-text { font-size: 13px; color: var(--gray-700); }
+  .daily-dots { display: flex; gap: 6px; }
+  .daily-dot {
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    background: var(--gray-200);
+    transition: background 0.3s;
+  }
+  .daily-dot.played { background: var(--sky); }
+
+  .games-grid {
+    padding: 8px 16px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .game-card {
+    background: white;
+    border-radius: var(--radius);
+    padding: 18px;
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+    border: 2px solid transparent;
+    position: relative;
+    overflow: hidden;
+  }
+  .game-card:active { transform: scale(0.98); }
+  .game-card.played { opacity: 0.55; pointer-events: none; }
+  .game-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: linear-gradient(135deg, rgba(14,165,233,0.04), transparent);
+    pointer-events: none;
+  }
+
+  .game-icon {
+    width: 56px; height: 56px;
+    border-radius: 16px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 28px;
+    flex-shrink: 0;
+  }
+  .game-icon.blue { background: linear-gradient(135deg, #DBEAFE, #BFDBFE); }
+  .game-icon.green { background: linear-gradient(135deg, #DCFCE7, #BBF7D0); }
+  .game-icon.orange { background: linear-gradient(135deg, #FEF3C7, #FDE68A); }
+
+  .game-info { flex: 1; }
+  .game-title { font-size: 15px; font-weight: 600; color: var(--gray-700); }
+  .game-desc { font-size: 12px; color: var(--gray-500); margin-top: 2px; font-family: 'Sarabun', sans-serif; }
+  .game-pts {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--sky-dark);
+    background: var(--sky-pale);
+    padding: 4px 10px;
+    border-radius: 20px;
+  }
+
+  .play-btn {
+    background: linear-gradient(135deg, var(--sky), var(--teal));
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-family: 'Kanit', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: opacity 0.2s;
+    flex-shrink: 0;
+  }
+
+  /* ========== GAME MODAL ========== */
+  .modal-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(0,0,0,0.5);
+    z-index: 100;
+    display: none;
+    align-items: flex-end;
+    backdrop-filter: blur(4px);
+  }
+  .modal-overlay.show { display: flex; }
+
+  .modal-sheet {
+    background: white;
+    border-radius: 28px 28px 0 0;
+    width: 100%;
+    max-height: 88%;
+    overflow-y: auto;
+    padding: 24px 20px 32px;
+    animation: slideUp 0.3s ease;
+  }
+  @keyframes slideUp {
+    from { transform: translateY(100%); }
+    to { transform: translateY(0); }
+  }
+
+  .modal-handle {
+    width: 40px; height: 4px;
+    background: var(--gray-200);
+    border-radius: 2px;
+    margin: 0 auto 20px;
+  }
+
+  .modal-title {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--gray-700);
+    text-align: center;
+    margin-bottom: 6px;
+  }
+  .modal-sub {
+    font-size: 13px;
+    color: var(--gray-500);
+    text-align: center;
+    margin-bottom: 20px;
+    font-family: 'Sarabun', sans-serif;
+  }
+
+  /* Sort Game */
+  .sort-arena {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .trash-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 16px;
+    background: var(--gray-50);
+    border-radius: var(--radius-sm);
+    border: 2px solid transparent;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .trash-item.selected { border-color: var(--sky); background: var(--sky-pale); }
+  .trash-item span:first-child { font-size: 28px; }
+  .trash-item-info { flex: 1; font-size: 14px; font-weight: 500; color: var(--gray-700); }
+  .trash-item-sub { font-size: 12px; color: var(--gray-500); font-family: 'Sarabun', sans-serif; }
+
+  .bin-row {
+    display: flex;
+    gap: 8px;
+    justify-content: space-between;
+  }
+  .bin-option {
+    flex: 1;
+    padding: 12px 8px;
+    border-radius: var(--radius-sm);
+    border: 2px solid var(--gray-200);
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--gray-700);
+  }
+  .bin-option:active { transform: scale(0.96); }
+  .bin-option .bin-icon { font-size: 24px; display: block; margin-bottom: 4px; }
+  .bin-option.bin-correct { border-color: var(--emerald); background: #DCFCE7; }
+  .bin-option.bin-wrong { border-color: #EF4444; background: #FEE2E2; }
+
+  /* Quiz Game */
+  .quiz-question {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--gray-700);
+    text-align: center;
+    margin-bottom: 16px;
+    line-height: 1.5;
+  }
+  .quiz-options { display: flex; flex-direction: column; gap: 10px; }
+  .quiz-opt {
+    padding: 14px 16px;
+    border-radius: var(--radius-sm);
+    border: 2px solid var(--gray-200);
+    cursor: pointer;
+    font-size: 14px;
+    color: var(--gray-700);
+    transition: all 0.2s;
+    font-family: 'Sarabun', sans-serif;
+  }
+  .quiz-opt:active { transform: scale(0.98); }
+  .quiz-opt.correct { border-color: var(--emerald); background: #DCFCE7; color: #065F46; }
+  .quiz-opt.wrong { border-color: #EF4444; background: #FEE2E2; color: #991B1B; }
+  .quiz-opt.selected { border-color: var(--sky); background: var(--sky-pale); }
+
+  /* Match Game */
+  .match-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+  .match-card {
+    aspect-ratio: 1;
+    border-radius: 12px;
+    border: 2px solid var(--gray-200);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 24px;
+    cursor: pointer;
+    transition: all 0.25s;
+    background: white;
+    position: relative;
+    overflow: hidden;
+  }
+  .match-card.flipped { border-color: var(--sky); background: var(--sky-pale); }
+  .match-card.matched { border-color: var(--emerald); background: #DCFCE7; }
+  .match-card .front { display: none; }
+  .match-card .back { font-size: 24px; }
+  .match-card.flipped .front, .match-card.matched .front { display: flex; }
+  .match-card.flipped .back, .match-card.matched .back { display: none; }
+
+  .game-progress {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .progress-bar {
+    flex: 1;
+    height: 8px;
+    background: var(--gray-200);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--sky), var(--teal));
+    border-radius: 4px;
+    transition: width 0.5s;
+  }
+  .progress-text { font-size: 12px; color: var(--gray-500); font-weight: 500; }
+
+  .game-result {
+    text-align: center;
+    padding: 20px;
+  }
+  .result-emoji { font-size: 60px; display: block; margin-bottom: 12px; }
+  .result-title { font-size: 22px; font-weight: 700; color: var(--gray-700); }
+  .result-pts {
+    font-size: 36px;
+    font-weight: 700;
+    color: var(--sky-dark);
+    margin: 8px 0;
+  }
+  .result-sub { font-size: 14px; color: var(--gray-500); font-family: 'Sarabun', sans-serif; }
+
+  .btn-primary {
+    width: 100%;
+    padding: 14px;
+    background: linear-gradient(135deg, var(--sky), var(--teal));
+    color: white;
+    border: none;
+    border-radius: var(--radius-sm);
+    font-family: 'Kanit', sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 16px;
+    transition: opacity 0.2s;
+  }
+  .btn-primary:active { opacity: 0.85; }
+
+  .btn-close {
+    position: absolute;
+    top: 24px;
+    right: 20px;
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    border: none;
+    background: var(--gray-100);
+    color: var(--gray-500);
+    font-size: 18px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  /* ========== LEADERBOARD PAGE ========== */
+  .lb-header {
+    background: linear-gradient(135deg, var(--sky-dark), var(--sky), var(--teal));
+    padding: 20px 20px 40px;
+    color: white;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+  .lb-header::before {
+    content: '🏆';
+    position: absolute;
+    right: 20px; top: 10px;
+    font-size: 60px;
+    opacity: 0.15;
+  }
+  .lb-title { font-size: 22px; font-weight: 700; }
+  .lb-sub { font-size: 13px; opacity: 0.85; margin-top: 4px; font-family: 'Sarabun', sans-serif; }
+
+  .top3 {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 8px;
+    margin: -24px 16px 0;
+    z-index: 2;
+    position: relative;
+    padding-bottom: 4px;
+    flex-shrink: 0;
+  }
+  .podium-item {
+    flex: 1;
+    background: white;
+    border-radius: 16px;
+    padding: 12px 8px 14px;
+    text-align: center;
+    box-shadow: var(--shadow-sm);
+  }
+  .podium-item.first { transform: translateY(-12px); box-shadow: var(--shadow); }
+
+  .podium-avatar {
+    width: 48px; height: 48px;
+    border-radius: 50%;
+    margin: 0 auto 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 22px;
+    font-weight: 700;
+    color: white;
+  }
+  .podium-avatar.gold { background: linear-gradient(135deg, #FFD700, #FFA500); }
+  .podium-avatar.silver { background: linear-gradient(135deg, #C0C0C0, #A0A0A0); }
+  .podium-avatar.bronze { background: linear-gradient(135deg, #CD7F32, #A0522D); }
+
+  .podium-rank { font-size: 18px; margin-bottom: 4px; }
+  .podium-name { font-size: 12px; font-weight: 600; color: var(--gray-700); }
+  .podium-pts { font-size: 13px; font-weight: 700; color: var(--sky-dark); }
+
+  .lb-list {
+    padding: 12px 16px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .lb-row {
+    background: white;
+    border-radius: var(--radius-sm);
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    box-shadow: var(--shadow-sm);
+  }
+  .lb-row.me { border: 2px solid var(--sky); background: var(--sky-pale); }
+
+  .lb-rank {
+    width: 28px; height: 28px;
+    border-radius: 8px;
+    background: var(--gray-100);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--gray-500);
+    flex-shrink: 0;
+  }
+  .lb-avatar {
+    width: 40px; height: 40px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--sky-light), var(--teal-light));
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    font-weight: 700;
+    color: white;
+    flex-shrink: 0;
+  }
+  .lb-info { flex: 1; }
+  .lb-name { font-size: 14px; font-weight: 600; color: var(--gray-700); }
+  .lb-detail { font-size: 11px; color: var(--gray-500); font-family: 'Sarabun', sans-serif; }
+  .lb-score { font-size: 16px; font-weight: 700; color: var(--sky-dark); }
+
+  /* ========== SCAN PAGE ========== */
+  .scan-tabs {
+    display: flex;
+    background: white;
+    margin: 16px;
+    border-radius: var(--radius-sm);
+    padding: 4px;
+    box-shadow: var(--shadow-sm);
+    flex-shrink: 0;
+  }
+  .scan-tab {
+    flex: 1;
+    padding: 10px;
+    border-radius: 10px;
+    border: none;
+    background: transparent;
+    font-family: 'Kanit', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--gray-500);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .scan-tab.active {
+    background: linear-gradient(135deg, var(--sky), var(--teal));
+    color: white;
+    box-shadow: 0 4px 12px rgba(14,165,233,0.3);
+  }
+
+  .scan-content { padding: 0 16px 16px; }
+
+  .scanner-box {
+    background: white;
+    border-radius: var(--radius);
+    aspect-ratio: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 12px;
+    box-shadow: var(--shadow);
+    position: relative;
+    overflow: hidden;
+    margin-bottom: 16px;
+  }
+  .scanner-corners::before, .scanner-corners::after {
+    content: '';
+    position: absolute;
+    width: 32px; height: 32px;
+    border-color: var(--sky);
+    border-style: solid;
+  }
+  .scanner-corners::before { top: 20px; left: 20px; border-width: 3px 0 0 3px; border-radius: 4px 0 0 0; }
+  .scanner-corners::after { bottom: 20px; right: 20px; border-width: 0 3px 3px 0; border-radius: 0 0 4px 0; }
+
+  .scanner-line {
+    position: absolute;
+    left: 20px; right: 20px;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--sky), var(--teal), transparent);
+    animation: scan 2s linear infinite;
+  }
+  @keyframes scan {
+    0% { top: 20px; }
+    100% { top: calc(100% - 20px); }
+  }
+
+  .scanner-icon { font-size: 48px; }
+  .scanner-text { font-size: 14px; color: var(--gray-500); font-family: 'Sarabun', sans-serif; text-align: center; }
+  .scanner-btn {
+    background: linear-gradient(135deg, var(--sky), var(--teal));
+    color: white;
+    border: none;
+    padding: 12px 28px;
+    border-radius: var(--radius-sm);
+    font-family: 'Kanit', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  .qr-display {
+    background: white;
+    border-radius: var(--radius);
+    padding: 24px;
+    text-align: center;
+    box-shadow: var(--shadow);
+  }
+  .qr-name { font-size: 18px; font-weight: 700; color: var(--gray-700); margin-bottom: 4px; }
+  .qr-id { font-size: 13px; color: var(--gray-500); margin-bottom: 16px; font-family: 'Sarabun', sans-serif; }
+  .qr-code-wrap {
+    width: 200px; height: 200px;
+    margin: 0 auto 16px;
+    background: white;
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 0 0 1px rgba(14,165,233,0.2);
+    overflow: hidden;
+  }
+  .qr-pts-info {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    margin-top: 12px;
+  }
+  .qr-pts-chip {
+    background: var(--sky-pale);
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--sky-dark);
+  }
+
+  /* ========== PROFILE PAGE ========== */
+  .profile-header {
+    background: linear-gradient(135deg, var(--sky-dark), var(--sky), var(--teal));
+    padding: 20px 20px 60px;
+    color: white;
+    text-align: center;
+    position: relative;
+    flex-shrink: 0;
+  }
+  .profile-avatar {
+    width: 80px; height: 80px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.25);
+    border: 3px solid rgba(255,255,255,0.6);
+    margin: 0 auto 12px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 36px;
+    font-weight: 700;
+  }
+  .profile-name { font-size: 22px; font-weight: 700; }
+  .profile-id-text { font-size: 13px; opacity: 0.8; margin-top: 4px; font-family: 'Sarabun', sans-serif; }
+
+  .profile-stats {
+    display: flex;
+    background: white;
+    border-radius: 20px;
+    margin: -28px 16px 0;
+    padding: 16px 0;
+    box-shadow: var(--shadow);
+    position: relative;
+    z-index: 2;
+    flex-shrink: 0;
+  }
+  .profile-stat {
+    flex: 1;
+    text-align: center;
+    border-right: 1px solid var(--gray-200);
+  }
+  .profile-stat:last-child { border-right: none; }
+  .stat-value { font-size: 22px; font-weight: 700; color: var(--sky-dark); }
+  .stat-label { font-size: 11px; color: var(--gray-500); font-family: 'Sarabun', sans-serif; margin-top: 2px; }
+
+  .profile-section {
+    margin: 16px;
+    background: white;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-sm);
+    overflow: hidden;
+  }
+  .profile-section-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--gray-500);
+    padding: 14px 16px 8px;
+    border-bottom: 1px solid var(--gray-100);
+  }
+  .profile-row {
+    display: flex;
+    align-items: center;
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--gray-100);
+    gap: 12px;
+  }
+  .profile-row:last-child { border-bottom: none; }
+  .profile-row-icon {
+    width: 36px; height: 36px;
+    border-radius: 10px;
+    background: var(--sky-pale);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+  .profile-row-info { flex: 1; }
+  .profile-row-label { font-size: 12px; color: var(--gray-500); font-family: 'Sarabun', sans-serif; }
+  .profile-row-value { font-size: 14px; font-weight: 500; color: var(--gray-700); }
+  .profile-row-arrow { color: var(--gray-500); font-size: 18px; }
+
+  .history-item {
+    display: flex;
+    align-items: center;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--gray-100);
+    gap: 12px;
+  }
+  .history-item:last-child { border-bottom: none; }
+  .history-icon {
+    width: 36px; height: 36px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, var(--sky-pale), #DCFCE7);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+  .history-info { flex: 1; }
+  .history-title { font-size: 13px; font-weight: 500; color: var(--gray-700); }
+  .history-date { font-size: 11px; color: var(--gray-500); font-family: 'Sarabun', sans-serif; }
+  .history-pts { font-size: 14px; font-weight: 700; color: var(--emerald); }
+
+  /* ========== BOTTOM NAV ========== */
+  .bottom-nav {
+    height: 80px;
+    background: white;
+    display: flex;
+    align-items: center;
+    box-shadow: 0 -4px 20px rgba(14,165,233,0.12);
+    border-top: 1px solid rgba(14,165,233,0.1);
+    flex-shrink: 0;
+    position: relative;
+    z-index: 10;
+  }
+  .nav-item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+    padding: 8px 0;
+    transition: all 0.2s;
+  }
+  .nav-icon {
+    width: 44px; height: 44px;
+    display: flex; align-items: center; justify-content: center;
+    border-radius: 14px;
+    font-size: 22px;
+    transition: all 0.2s;
+  }
+  .nav-item.active .nav-icon {
+    background: linear-gradient(135deg, var(--sky), var(--teal));
+    box-shadow: 0 4px 12px rgba(14,165,233,0.35);
+    transform: translateY(-4px);
+  }
+  .nav-label {
+    font-size: 10px;
+    font-weight: 500;
+    color: var(--gray-500);
+    transition: color 0.2s;
+  }
+  .nav-item.active .nav-label { color: var(--sky-dark); font-weight: 600; }
+
+  /* ========== NOTIFICATION TOAST ========== */
+  .toast {
+    position: absolute;
+    top: 60px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-20px);
+    background: var(--gray-700);
+    color: white;
+    padding: 10px 20px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-family: 'Sarabun', sans-serif;
+    white-space: nowrap;
+    z-index: 200;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.3s;
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+</style>
+</head>
+<body>
+
+<div class="phone">
+  <!-- Status Bar -->
+  <div class="status-bar">
+    <span>9:41</span>
+    <span>EcoPoints</span>
+    <span>🔋 WiFi</span>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <!-- Pages -->
+  <div class="pages">
+
+    <!-- ===== HOME PAGE ===== -->
+    <div class="page active" id="page-home">
+      <div class="home-header">
+        <div class="greeting">สวัสดี, ยินดีต้อนรับกลับมา 👋</div>
+        <div class="user-name">สมชาย ใจดี</div>
+        <div class="member-id">รหัสสมาชิก: ECO-2024-00142</div>
+      </div>
+
+      <!-- Points Card -->
+      <div class="points-card">
+        <div class="points-icon">🌿</div>
+        <div class="points-info">
+          <div class="points-label">แต้มสะสมรวม</div>
+          <div class="points-value"><span id="total-points">247</span> <span class="points-unit">แต้ม</span></div>
+        </div>
+        <div class="points-badge">🥇 ระดับทอง</div>
+      </div>
+
+      <!-- Daily Status -->
+      <div class="section-title">🎮 เกมประจำวัน</div>
+      <div class="daily-info">
+        <div class="daily-text">เล่นได้วันนี้ <strong id="games-left">3</strong>/3 เกม</div>
+        <div class="daily-dots">
+          <div class="daily-dot" id="dot-0"></div>
+          <div class="daily-dot" id="dot-1"></div>
+          <div class="daily-dot" id="dot-2"></div>
+        </div>
+      </div>
+
+      <!-- Games -->
+      <div class="games-grid">
+        <div class="game-card" id="game-card-0">
+          <div class="game-icon blue">♻️</div>
+          <div class="game-info">
+            <div class="game-title">แยกขยะให้ถูกถัง</div>
+            <div class="game-desc">ทดสอบความรู้การแยกประเภทขยะ</div>
+          </div>
+          <button class="play-btn" onclick="openGame(0)">เล่น</button>
+        </div>
+        <div class="game-card" id="game-card-1">
+          <div class="game-icon green">🌱</div>
+          <div class="game-info">
+            <div class="game-title">คำถามสิ่งแวดล้อม</div>
+            <div class="game-desc">ตอบคำถามความรู้ด้านสิ่งแวดล้อม</div>
+          </div>
+          <button class="play-btn" onclick="openGame(1)">เล่น</button>
+        </div>
+        <div class="game-card" id="game-card-2">
+          <div class="game-icon orange">🔄</div>
+          <div class="game-info">
+            <div class="game-title">จับคู่วัสดุรีไซเคิล</div>
+            <div class="game-desc">จับคู่วัสดุกับผลิตภัณฑ์รีไซเคิล</div>
+          </div>
+          <button class="play-btn" onclick="openGame(2)">เล่น</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== LEADERBOARD PAGE ===== -->
+    <div class="page" id="page-leaderboard">
+      <div class="lb-header">
+        <div class="lb-title">🏆 ตารางอันดับ</div>
+        <div class="lb-sub">ผู้สะสมแต้มสูงสุดประจำเดือน</div>
+      </div>
+
+      <div class="top3">
+        <div class="podium-item">
+          <div class="podium-avatar silver">น</div>
+          <div class="podium-rank">🥈</div>
+          <div class="podium-name">นภา ดีใจ</div>
+          <div class="podium-pts">389 แต้ม</div>
+        </div>
+        <div class="podium-item first">
+          <div class="podium-avatar gold">ว</div>
+          <div class="podium-rank">🥇</div>
+          <div class="podium-name">วิไล รักษ์โลก</div>
+          <div class="podium-pts">521 แต้ม</div>
+        </div>
+        <div class="podium-item">
+          <div class="podium-avatar bronze">พ</div>
+          <div class="podium-rank">🥉</div>
+          <div class="podium-name">พรชัย ช่วยดี</div>
+          <div class="podium-pts">312 แต้ม</div>
+        </div>
+      </div>
+
+      <div class="section-title" style="margin-top:12px;">อันดับอื่น ๆ</div>
+      <div class="lb-list">
+        <div class="lb-row">
+          <div class="lb-rank">4</div>
+          <div class="lb-avatar">ม</div>
+          <div class="lb-info">
+            <div class="lb-name">มานพ เขียวขจี</div>
+            <div class="lb-detail">เล่นเกม 28 ครั้ง</div>
+          </div>
+          <div class="lb-score">295</div>
+        </div>
+        <div class="lb-row">
+          <div class="lb-rank">5</div>
+          <div class="lb-avatar">ส</div>
+          <div class="lb-info">
+            <div class="lb-name">สมหญิง สะอาด</div>
+            <div class="lb-detail">เล่นเกม 25 ครั้ง</div>
+          </div>
+          <div class="lb-score">278</div>
+        </div>
+        <div class="lb-row me">
+          <div class="lb-rank" style="background:var(--sky-pale);color:var(--sky-dark);">6</div>
+          <div class="lb-avatar">ส</div>
+          <div class="lb-info">
+            <div class="lb-name">สมชาย ใจดี <span style="font-size:11px;color:var(--sky);">(คุณ)</span></div>
+            <div class="lb-detail">เล่นเกม 22 ครั้ง</div>
+          </div>
+          <div class="lb-score">247</div>
+        </div>
+        <div class="lb-row">
+          <div class="lb-rank">7</div>
+          <div class="lb-avatar">อ</div>
+          <div class="lb-info">
+            <div class="lb-name">อรุณ สีเขียว</div>
+            <div class="lb-detail">เล่นเกม 19 ครั้ง</div>
+          </div>
+          <div class="lb-score">231</div>
+        </div>
+        <div class="lb-row">
+          <div class="lb-rank">8</div>
+          <div class="lb-avatar">ก</div>
+          <div class="lb-info">
+            <div class="lb-name">กานดา รักษ์ดิน</div>
+            <div class="lb-detail">เล่นเกม 17 ครั้ง</div>
+          </div>
+          <div class="lb-score">198</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== SCAN PAGE ===== -->
+    <div class="page" id="page-scan">
+      <div class="page-header">
+        <div style="font-size:22px;font-weight:700;">📷 สแกน QR Code</div>
+        <div style="font-size:13px;opacity:0.85;margin-top:4px;font-family:'Sarabun',sans-serif;">สแกนเพื่อสะสมแต้มหรือแสดง QR ของคุณ</div>
+      </div>
+
+      <div class="scan-tabs">
+        <button class="scan-tab active" id="tab-scan" onclick="switchScanTab('scan')">📷 สแกน QR Code</button>
+        <button class="scan-tab" id="tab-show" onclick="switchScanTab('show')">🪪 QR Code ของฉัน</button>
+      </div>
+
+      <!-- Scanner Panel -->
+      <div class="scan-content" id="panel-scan">
+        <div class="scanner-box">
+          <div class="scanner-corners"></div>
+          <div class="scanner-line"></div>
+          <div class="scanner-icon">📱</div>
+          <div class="scanner-text">วางคิวอาร์โค้ดในกรอบ<br>เพื่อสแกนอัตโนมัติ</div>
+          <button class="scanner-btn" onclick="showToast('เปิดกล้องสำเร็จ 📷')">เปิดกล้อง</button>
+        </div>
+        <div class="daily-info" style="margin:0;">
+          <div>
+            <div class="daily-text" style="font-weight:600;">วิธีการใช้งาน</div>
+            <div style="font-size:12px;color:var(--gray-500);font-family:'Sarabun',sans-serif;margin-top:4px;">
+              สแกน QR Code ที่จุดทิ้งขยะ เพื่อบันทึกการทิ้งขยะและรับแต้มพิเศษ
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- My QR Panel -->
+      <div class="scan-content" id="panel-show" style="display:none;">
+        <div class="qr-display">
+          <div class="qr-name">สมชาย ใจดี</div>
+          <div class="qr-id">ECO-2024-00142</div>
+          <div class="qr-code-wrap">
+            <svg width="180" height="180" viewBox="0 0 180 180" xmlns="http://www.w3.org/2000/svg">
+              <!-- QR Code Pattern (decorative) -->
+              <rect width="180" height="180" fill="white"/>
+              <!-- Top-left finder -->
+              <rect x="10" y="10" width="50" height="50" rx="4" fill="#0EA5E9"/>
+              <rect x="18" y="18" width="34" height="34" rx="2" fill="white"/>
+              <rect x="24" y="24" width="22" height="22" rx="1" fill="#0EA5E9"/>
+              <!-- Top-right finder -->
+              <rect x="120" y="10" width="50" height="50" rx="4" fill="#0EA5E9"/>
+              <rect x="128" y="18" width="34" height="34" rx="2" fill="white"/>
+              <rect x="134" y="24" width="22" height="22" rx="1" fill="#0EA5E9"/>
+              <!-- Bottom-left finder -->
+              <rect x="10" y="120" width="50" height="50" rx="4" fill="#0EA5E9"/>
+              <rect x="18" y="128" width="34" height="34" rx="2" fill="white"/>
+              <rect x="24" y="134" width="22" height="22" rx="1" fill="#0EA5E9"/>
+              <!-- Data modules (decorative pattern) -->
+              <rect x="72" y="10" width="8" height="8" fill="#0EA5E9"/>
+              <rect x="84" y="10" width="8" height="8" fill="#0EA5E9"/>
+              <rect x="96" y="10" width="8" height="8" fill="#14B8A6"/>
+              <rect x="72" y="22" width="8" height="8" fill="#14B8A6"/>
+              <rect x="84" y="22" width="8" height="8" fill="#0EA5E9"/>
+              <rect x="72" y="34" width="8" height="8" fill="#0EA5E9"/>
+              <rect x="96" y="34" width="8" height="8" fill="#0EA5E9"/>
+              <rect x="72" y="46" width="8" height="8" fill="#14B8A6"/>
+              <rect x="84" y="46" width="8" height="8" fill="#0EA5E9"/>
+              <rect x="10" y="72" width="8" height="8" fill="#0EA5E9"/>
+              <rect x="22" y="72" width="8" height="8" fill="#14B8A6"/>
+              <rect x="34" y="72" width="8" height="8" fill="#0EA5E9"/>
+              <rect x="46" y="72" width="8" height="8" fill="#0EA5E9"/>
+              <rect x="10" y="84" width="8" height="8" fill="#14B8A6"/>
+              <rect x="34" y="84" width="8" height="8" fill="#0EA5E9"/>
+              <rect x="46" y="84" width="8" height="8" fill="#14B8A6"/>
+              <rect x="10" y="96" width="8" height="8" fill="#0EA5E9"/>
+              <rect x="22" y="96" width="8" height="8" fill="#0EA5E9"/>
+              <rect x="46" y="96" width="8" height="8" fill="#0EA5E9"/>
+              <rect x="10" y="108" width="8" height="8" fill="#14B8A6"/>
+              <rect x="34" y="108" width="8" height="8" fill="#0EA5E9"/>
+              <!-- Center area -->
+              <rect x="60" y="60" width="60" height="60" rx="4" fill="#F0FAFF"/>
+              <text x="90" y="88" text-anchor="middle" font-size="22">♻️</text>
+              <text x="90" y="108" text-anchor="middle" font-size="10" fill="#0EA5E9" font-family="sans-serif" font-weight="bold">ECO</text>
+              <!-- More data -->
+              <rect x="120" y="72" width="8" height="8" fill="#0EA5E9"/>
+              <rect x="132" y="72" width="8" height="8" fill="#14B8A6"/>
+              <rect x="144" y="72" width="8" height="8" fill="#0EA5E9"/>
+              <rect x="156" y="72" width="8" height="8" fill="#14B8A6"/>
+              <rect x="120" y="84" width="8" height="8" fill="#14B8A6"/>
+              <rect x="144" y="84" width="8" height="8" fill="#0EA5E9"/>
+              <rect x="120" y="96" width="8" height="8" fill="#0EA5E9"/>
+              <rect x="132" y="96" width="8" height="8" fill="#0EA5E9"/>
+              <rect x="156" y="96" width="8" height="8" fill="#0EA5E9"/>
+              <rect x="120" y="108" width="8" height="8" fill="#14B8A6"/>
+              <rect x="144" y="108" width="8" height="8" fill="#14B8A6"/>
+              <rect x="72" y="120" width="8" height="8" fill="#0EA5E9"/>
+              <rect x="84" y="120" width="8" height="8" fill="#14B8A6"/>
+              <rect x="96" y="120" width="8" height="8" fill="#0EA5E9"/>
+              <rect x="108" y="120" width="8" height="8" fill="#0EA5E9"/>
+              <rect x="72" y="132" width="8" height="8" fill="#14B8A6"/>
+              <rect x="96" y="132" width="8" height="8" fill="#0EA5E9"/>
+              <rect x="108" y="132" width="8" height="8" fill="#14B8A6"/>
+              <rect x="72" y="144" width="8" height="8" fill="#0EA5E9"/>
+              <rect x="84" y="144" width="8" height="8" fill="#0EA5E9"/>
+              <rect x="108" y="144" width="8" height="8" fill="#0EA5E9"/>
+              <rect x="72" y="156" width="8" height="8" fill="#14B8A6"/>
+              <rect x="96" y="156" width="8" height="8" fill="#0EA5E9"/>
+              <rect x="108" y="156" width="8" height="8" fill="#14B8A6"/>
+            </svg>
+          </div>
+          <div style="font-size:12px;color:var(--gray-500);font-family:'Sarabun',sans-serif;">แสดง QR Code นี้ที่จุดบริการ</div>
+          <div class="qr-pts-info">
+            <div class="qr-pts-chip">🌿 247 แต้ม</div>
+            <div class="qr-pts-chip">🏅 ระดับทอง</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== PROFILE PAGE ===== -->
+    <div class="page" id="page-profile">
+      <div class="profile-header">
+        <div class="profile-avatar">ส</div>
+        <div class="profile-name">สมชาย ใจดี</div>
+        <div class="profile-id-text">ECO-2024-00142 • สมาชิกตั้งแต่ มกราคม 2567</div>
+      </div>
+
+      <div class="profile-stats">
+        <div class="profile-stat">
+          <div class="stat-value">247</div>
+          <div class="stat-label">แต้มสะสม</div>
+        </div>
+        <div class="profile-stat">
+          <div class="stat-value">22</div>
+          <div class="stat-label">เกมที่เล่น</div>
+        </div>
+        <div class="profile-stat">
+          <div class="stat-value">#6</div>
+          <div class="stat-label">อันดับ</div>
+        </div>
+      </div>
+
+      <div style="height:12px;flex-shrink:0;"></div>
+
+      <div class="profile-section">
+        <div class="profile-section-title">ข้อมูลส่วนตัว</div>
+        <div class="profile-row">
+          <div class="profile-row-icon">👤</div>
+          <div class="profile-row-info">
+            <div class="profile-row-label">ชื่อ-นามสกุล</div>
+            <div class="profile-row-value">สมชาย ใจดี</div>
+          </div>
+          <div class="profile-row-arrow">›</div>
+        </div>
+        <div class="profile-row">
+          <div class="profile-row-icon">📧</div>
+          <div class="profile-row-info">
+            <div class="profile-row-label">อีเมล</div>
+            <div class="profile-row-value">somchai@email.com</div>
+          </div>
+          <div class="profile-row-arrow">›</div>
+        </div>
+        <div class="profile-row">
+          <div class="profile-row-icon">📱</div>
+          <div class="profile-row-info">
+            <div class="profile-row-label">เบอร์โทรศัพท์</div>
+            <div class="profile-row-value">08X-XXX-XXXX</div>
+          </div>
+          <div class="profile-row-arrow">›</div>
+        </div>
+        <div class="profile-row">
+          <div class="profile-row-icon">🏠</div>
+          <div class="profile-row-info">
+            <div class="profile-row-label">ที่อยู่</div>
+            <div class="profile-row-value">กรุงเทพมหานคร</div>
+          </div>
+          <div class="profile-row-arrow">›</div>
+        </div>
+      </div>
+
+      <div class="profile-section">
+        <div class="profile-section-title">ประวัติการรับแต้ม</div>
+        <div class="history-item">
+          <div class="history-icon">♻️</div>
+          <div class="history-info">
+            <div class="history-title">เล่นเกม: แยกขยะให้ถูกถัง</div>
+            <div class="history-date">วันนี้ 10:32 น.</div>
+          </div>
+          <div class="history-pts">+3</div>
+        </div>
+        <div class="history-item">
+          <div class="history-icon">🌱</div>
+          <div class="history-info">
+            <div class="history-title">สแกนจุดทิ้งขยะ: ลาดพร้าว</div>
+            <div class="history-date">เมื่อวาน 14:15 น.</div>
+          </div>
+          <div class="history-pts">+5</div>
+        </div>
+        <div class="history-item">
+          <div class="history-icon">🔄</div>
+          <div class="history-info">
+            <div class="history-title">เล่นเกม: จับคู่วัสดุรีไซเคิล</div>
+            <div class="history-date">เมื่อวาน 09:45 น.</div>
+          </div>
+          <div class="history-pts">+2</div>
+        </div>
+        <div class="history-item">
+          <div class="history-icon">🏆</div>
+          <div class="history-info">
+            <div class="history-title">โบนัสรายสัปดาห์</div>
+            <div class="history-date">12 พ.ค. 2567</div>
+          </div>
+          <div class="history-pts">+10</div>
+        </div>
+        <div class="history-item">
+          <div class="history-icon">♻️</div>
+          <div class="history-info">
+            <div class="history-title">เล่นเกม: คำถามสิ่งแวดล้อม</div>
+            <div class="history-date">11 พ.ค. 2567</div>
+          </div>
+          <div class="history-pts">+3</div>
+        </div>
+      </div>
+
+      <div style="height:16px;flex-shrink:0;"></div>
+    </div>
+
+  </div><!-- /pages -->
+
+  <!-- Bottom Nav -->
+  <nav class="bottom-nav">
+    <div class="nav-item active" id="nav-home" onclick="switchPage('home')">
+      <div class="nav-icon">🏠</div>
+      <div class="nav-label">หน้าหลัก</div>
+    </div>
+    <div class="nav-item" id="nav-leaderboard" onclick="switchPage('leaderboard')">
+      <div class="nav-icon">🏆</div>
+      <div class="nav-label">อันดับ</div>
+    </div>
+    <div class="nav-item" id="nav-scan" onclick="switchPage('scan')">
+      <div class="nav-icon">📷</div>
+      <div class="nav-label">สแกน</div>
+    </div>
+    <div class="nav-item" id="nav-profile" onclick="switchPage('profile')">
+      <div class="nav-icon">👤</div>
+      <div class="nav-label">โปรไฟล์</div>
+    </div>
+  </nav>
+
+  <!-- Game Modal -->
+  <div class="modal-overlay" id="game-modal">
+    <div class="modal-sheet">
+      <div class="modal-handle"></div>
+      <button class="btn-close" onclick="closeGame()">✕</button>
+      <div id="game-container"></div>
+    </div>
+  </div>
+
+</div><!-- /phone -->
+
+<script>
+// ========== STATE ==========
+let gamesPlayedToday = 0;
+let totalPoints = 247;
+let gameResults = [null, null, null]; // points per game slot
+
+// ========== NAVIGATION ==========
+function switchPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  document.getElementById('nav-' + name).classList.add('active');
+}
+
+// ========== SCAN TABS ==========
+function switchScanTab(tab) {
+  document.getElementById('tab-scan').classList.toggle('active', tab === 'scan');
+  document.getElementById('tab-show').classList.toggle('active', tab === 'show');
+  document.getElementById('panel-scan').style.display = tab === 'scan' ? 'block' : 'none';
+  document.getElementById('panel-show').style.display = tab === 'show' ? 'block' : 'none';
+}
+
+// ========== TOAST ==========
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// ========== GAME SYSTEM ==========
+const GAMES = [
+  { name: 'แยกขยะให้ถูกถัง', type: 'sort' },
+  { name: 'คำถามสิ่งแวดล้อม', type: 'quiz' },
+  { name: 'จับคู่วัสดุรีไซเคิล', type: 'match' },
+];
+
+let currentGame = -1;
+let gameScore = 0;
+let gameStep = 0;
+let gameTotal = 3;
+
+function openGame(idx) {
+  if (gamesPlayedToday >= 3) return showToast('ครบ 3 เกมแล้วสำหรับวันนี้ 🌟');
+  if (gameResults[idx] !== null) return showToast('เล่นเกมนี้ไปแล้ววันนี้');
+  currentGame = idx;
+  gameScore = 0;
+  gameStep = 0;
+  document.getElementById('game-modal').classList.add('show');
+  renderGame();
+}
+
+function closeGame() {
+  document.getElementById('game-modal').classList.remove('show');
+  currentGame = -1;
+}
+
+function awardPoints(pts) {
+  if (currentGame < 0) return;
+  gameResults[currentGame] = pts;
+  gamesPlayedToday++;
+  totalPoints += pts;
+  document.getElementById('total-points').textContent = totalPoints;
+  document.getElementById('games-left').textContent = (3 - gamesPlayedToday);
+  // update dots
+  document.getElementById('dot-' + (gamesPlayedToday - 1)).classList.add('played');
+  // mark card played
+  document.getElementById('game-card-' + currentGame).classList.add('played');
+}
+
+function renderGame() {
+  const g = GAMES[currentGame];
+  if (g.type === 'sort') renderSortGame();
+  else if (g.type === 'quiz') renderQuizGame();
+  else if (g.type === 'match') renderMatchGame();
+}
+
+// ========== SORT GAME ==========
+const sortItems = [
+  { emoji: '🍌', name: 'เปลือกกล้วย', correct: 'เศษอาหาร' },
+  { emoji: '📰', name: 'หนังสือพิมพ์', correct: 'กระดาษ' },
+  { emoji: '🥤', name: 'ขวดพลาสติก', correct: 'พลาสติก' },
+];
+const bins = ['เศษอาหาร', 'กระดาษ', 'พลาสติก', 'อันตราย'];
+const binEmojis = { 'เศษอาหาร': '🟢', 'กระดาษ': '🔵', 'พลาสติก': '🟡', 'อันตราย': '🔴' };
+
+function renderSortGame() {
+  if (gameStep >= sortItems.length) {
+    showGameResult();
+    return;
+  }
+  const item = sortItems[gameStep];
+  const pct = Math.round((gameStep / sortItems.length) * 100);
+  document.getElementById('game-container').innerHTML = `
+    <div class="modal-title">♻️ แยกขยะให้ถูกถัง</div>
+    <div class="modal-sub">ข้อ ${gameStep + 1}/${sortItems.length} • ได้ ${gameScore} แต้ม</div>
+    <div class="game-progress">
+      <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+      <div class="progress-text">${gameStep}/${sortItems.length}</div>
+    </div>
+    <div style="text-align:center;margin-bottom:16px;">
+      <div style="font-size:64px;">${item.emoji}</div>
+      <div style="font-size:16px;font-weight:600;color:var(--gray-700);margin-top:8px;">${item.name}</div>
+      <div style="font-size:13px;color:var(--gray-500);font-family:'Sarabun',sans-serif;">ทิ้งในถังประเภทใด?</div>
+    </div>
+    <div class="bin-row">
+      ${bins.map(b => `<div class="bin-option" onclick="answerSort('${b}')"><span class="bin-icon">${binEmojis[b]}</span>${b}</div>`).join('')}
+    </div>
+  `;
+}
+
+function answerSort(choice) {
+  const item = sortItems[gameStep];
+  const opts = document.querySelectorAll('.bin-option');
+  opts.forEach(o => {
+    if (o.textContent.includes(item.correct)) o.classList.add('bin-correct');
+    if (o.textContent.includes(choice) && choice !== item.correct) o.classList.add('bin-wrong');
+    o.style.pointerEvents = 'none';
+  });
+  if (choice === item.correct) {
+    gameScore = Math.min(gameScore + 1, 3);
+    showToast('ถูกต้อง! ✅');
+  } else {
+    showToast(`ไม่ถูก ❌ ควรทิ้งที่: ${item.correct}`);
+  }
+  gameStep++;
+  setTimeout(renderSortGame, 1200);
+}
+
+// ========== QUIZ GAME ==========
+const quizQuestions = [
+  {
+    q: 'ขวดแก้วที่หักแล้ว ควรทิ้งลงถังสีใด?',
+    opts: ['ถังสีเขียว (เศษอาหาร)', 'ถังสีเหลือง (รีไซเคิล)', 'ถังสีแดง (อันตราย)', 'ถังสีน้ำเงิน (ทั่วไป)'],
+    ans: 2
+  },
+  {
+    q: 'กระดาษที่ปนเปื้อนน้ำมัน สามารถรีไซเคิลได้หรือไม่?',
+    opts: ['ได้ รีไซเคิลได้ทุกประเภท', 'ไม่ได้ เพราะน้ำมันทำให้ไม่สามารถรีไซเคิลได้', 'ได้ แค่ล้างก่อน', 'ขึ้นอยู่กับปริมาณน้ำมัน'],
+    ans: 1
+  },
+  {
+    q: 'พลาสติกประเภทใดที่รีไซเคิลได้ยากที่สุด?',
+    opts: ['PET (เลข 1)', 'HDPE (เลข 2)', 'Polystyrene (เลข 6)', 'LDPE (เลข 4)'],
+    ans: 2
+  },
+];
+
+let quizIdx = 0;
+
+function renderQuizGame() {
+  quizIdx = 0;
+  renderQuizQ();
+}
+
+function renderQuizQ() {
+  if (quizIdx >= quizQuestions.length) { showGameResult(); return; }
+  const q = quizQuestions[quizIdx];
+  const pct = Math.round((quizIdx / quizQuestions.length) * 100);
+  document.getElementById('game-container').innerHTML = `
+    <div class="modal-title">🌱 คำถามสิ่งแวดล้อม</div>
+    <div class="modal-sub">ข้อ ${quizIdx + 1}/${quizQuestions.length} • ได้ ${gameScore} แต้ม</div>
+    <div class="game-progress">
+      <div class="progress-bar"><div class="progress-fill" style="width:${pct}%"></div></div>
+      <div class="progress-text">${quizIdx}/${quizQuestions.length}</div>
+    </div>
+    <div class="quiz-question">${q.q}</div>
+    <div class="quiz-options">
+      ${q.opts.map((o, i) => `<div class="quiz-opt" onclick="answerQuiz(${i})">${o}</div>`).join('')}
+    </div>
+  `;
+}
+
+function answerQuiz(choice) {
+  const q = quizQuestions[quizIdx];
+  const opts = document.querySelectorAll('.quiz-opt');
+  opts.forEach((o, i) => {
+    if (i === q.ans) o.classList.add('correct');
+    if (i === choice && choice !== q.ans) o.classList.add('wrong');
+    o.style.pointerEvents = 'none';
+  });
+  if (choice === q.ans) {
+    gameScore = Math.min(gameScore + 1, 3);
+    showToast('ถูกต้อง! ✅');
+  } else {
+    showToast('ไม่ถูก ❌');
+  }
+  quizIdx++;
+  setTimeout(renderQuizQ, 1300);
+}
+
+// ========== MATCH GAME ==========
+const matchPairs = [
+  { id: 0, emoji: '📦', label: 'กระดาษ' },
+  { id: 0, emoji: '♻️', label: 'กระดาษ' },
+  { id: 1, emoji: '🥤', label: 'พลาสติก' },
+  { id: 1, emoji: '🧴', label: 'พลาสติก' },
+  { id: 2, emoji: '🍾', label: 'แก้ว' },
+  { id: 2, emoji: '🪟', label: 'แก้ว' },
+  { id: 3, emoji: '🔩', label: 'โลหะ' },
+  { id: 3, emoji: '🥫', label: 'โลหะ' },
+];
+
+let matchCards = [];
+let flipped = [];
+let matched = 0;
+let canFlip = true;
+
+function renderMatchGame() {
+  matchCards = [...matchPairs].sort(() => Math.random() - 0.5);
+  flipped = [];
+  matched = 0;
+  gameScore = 0;
+  canFlip = true;
+  document.getElementById('game-container').innerHTML = `
+    <div class="modal-title">🔄 จับคู่วัสดุรีไซเคิล</div>
+    <div class="modal-sub">จับคู่ให้ครบ 4 คู่ • ได้ ${gameScore} แต้ม</div>
+    <div class="game-progress">
+      <div class="progress-bar"><div class="progress-fill" id="match-prog" style="width:0%"></div></div>
+      <div class="progress-text" id="match-prog-txt">0/4</div>
+    </div>
+    <div class="match-grid" id="match-grid">
+      ${matchCards.map((c, i) => `
+        <div class="match-card" id="mc-${i}" onclick="flipCard(${i})">
+          <span class="front">${c.emoji}</span>
+          <span class="back">♻</span>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+function flipCard(i) {
+  if (!canFlip) return;
+  const card = document.getElementById('mc-' + i);
+  if (card.classList.contains('flipped') || card.classList.contains('matched')) return;
+  card.classList.add('flipped');
+  flipped.push(i);
+  if (flipped.length === 2) {
+    canFlip = false;
+    const [a, b] = flipped;
+    if (matchCards[a].id === matchCards[b].id && a !== b) {
+      setTimeout(() => {
+        document.getElementById('mc-' + a).classList.replace('flipped', 'matched');
+        document.getElementById('mc-' + b).classList.replace('flipped', 'matched');
+        matched++;
+        gameScore = Math.min(matched <= 2 ? gameScore : gameScore + 1, 3);
+        const pct = Math.round((matched / 4) * 100);
+        document.getElementById('match-prog').style.width = pct + '%';
+        document.getElementById('match-prog-txt').textContent = matched + '/4';
+        flipped = [];
+        canFlip = true;
+        if (matched === 4) setTimeout(showGameResult, 500);
+      }, 400);
+    } else {
+      setTimeout(() => {
+        document.getElementById('mc-' + a).classList.remove('flipped');
+        document.getElementById('mc-' + b).classList.remove('flipped');
+        flipped = [];
+        canFlip = true;
+      }, 800);
+    }
+  }
+}
+
+// ========== GAME RESULT ==========
+function showGameResult() {
+  const pts = gameScore;
+  const emoji = pts === 3 ? '🏆' : pts === 2 ? '🌟' : pts === 1 ? '👍' : '😅';
+  const msg = pts === 3 ? 'ยอดเยี่ยม! คะแนนเต็ม!' : pts === 2 ? 'เก่งมาก! เกือบเต็มแล้ว' : pts === 1 ? 'ดีนะ! ลองอีกครั้งวันพรุ่งนี้' : 'ไม่เป็นไร ลองใหม่พรุ่งนี้';
+  document.getElementById('game-container').innerHTML = `
+    <div class="game-result">
+      <span class="result-emoji">${emoji}</span>
+      <div class="result-title">${msg}</div>
+      <div class="result-pts">+${pts} <span style="font-size:18px;color:var(--gray-500);">แต้ม</span></div>
+      <div class="result-sub">แต้มรวมของคุณ: ${totalPoints + pts} แต้ม</div>
+      <button class="btn-primary" onclick="finishGame(${pts})">รับแต้มและปิด</button>
+    </div>
+  `;
+}
+
+function finishGame(pts) {
+  awardPoints(pts);
+  closeGame();
+  showToast(`รับ ${pts} แต้มเรียบร้อย! 🎉`);
+}
+</script>
+</body>
+</html>
